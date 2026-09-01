@@ -103,20 +103,24 @@ public class ArticleController {
     }
 
     /**
-     * 解析客户端真实 IP：nginx 已透传 X-Forwarded-For / X-Real-IP，
-     * 取 X-Forwarded-For 最左非 unknown 值，回退 X-Real-IP，最后回退 remoteAddr。
+     * 解析客户端真实 IP（防 XFF 伪造，配合生产 nginx 的 X-Real-IP 透传）：
+     * 优先信任 CDN 回源时盖的 X-Real-IP（客户端无法伪造，CDN 会覆写），
+     * 仅当无 X-Real-IP（如裸域直连源站且未过 CDN）时，才回退 X-Forwarded-For 最左非 unknown 值，最后回退 remoteAddr。
+     * ⚠️ 彻底防伪造需配合 H2：源站防火墙仅放 CDN 回源 IP + 裸域也接入 CDN，使所有流量都经 CDN 盖章。
      */
     private String clientIp(HttpServletRequest request) {
+        String real = request.getHeader("X-Real-IP");
+        if (real != null && !real.isBlank() && !"unknown".equalsIgnoreCase(real.trim())) {
+            return real.trim();
+        }
         String forwarded = request.getHeader("X-Forwarded-For");
         if (forwarded != null && !forwarded.isBlank()) {
-            String first = forwarded.split(",")[0].trim();
-            if (!first.isEmpty() && !"unknown".equalsIgnoreCase(first)) {
-                return first;
+            for (String part : forwarded.split(",")) {
+                String p = part.trim();
+                if (!p.isEmpty() && !"unknown".equalsIgnoreCase(p)) {
+                    return p;
+                }
             }
-        }
-        String real = request.getHeader("X-Real-IP");
-        if (real != null && !real.isBlank()) {
-            return real.trim();
         }
         return request.getRemoteAddr();
     }
