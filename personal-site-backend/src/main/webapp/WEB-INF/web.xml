@@ -80,4 +80,16 @@
         <welcome-file>index.html</welcome-file>
     </welcome-file-list>
 
+    <!-- M4 安全加固：JSESSIONID 强制 HttpOnly + Secure + SameSite=Lax。
+         Tomcat 10.1 走 Jakarta Servlet 6.0 标准路径：context.xml 的 CookieProcessor 上 secure
+         /secureCookiesIfRequestIsSecure 两个属性实际 digester 不识别，必须用 web.xml 的
+         session-config/cookie-config。此处同时配 cookie-config 是规范路径、重部署不丢。 -->
+    <session-config>
+        <cookie-config>
+            <http-only>true</http-only>
+            <secure>true</secure>
+            <same-site>Lax</same-site>
+        </cookie-config>
+    </session-config>
+
 </web-app>
