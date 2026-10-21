@@ -7,6 +7,7 @@ import vue from '@vitejs/plugin-vue'
 import AutoImport from 'unplugin-auto-import/vite'
 import Components from 'unplugin-vue-components/vite'
 import { ElementPlusResolver } from 'unplugin-vue-components/resolvers'
+import tailwindcss from "@tailwindcss/vite";
 
 const ROOT_DIR = path.dirname(fileURLToPath(import.meta.url))
 const REPO_ROOT = path.resolve(ROOT_DIR, '..')
@@ -176,7 +177,7 @@ export default defineConfig({
       resolvers: [ElementPlusResolver()],
       dts: false
     }),
-
+    tailwindcss(),
     htmlSiteConstantsPlugin
   ],
 

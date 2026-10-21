@@ -15,7 +15,15 @@
           </el-avatar>
         </div>
         <p class="hero-tag">&lt;hello world /&gt;</p>
-        <h1>{{ siteStore.about.title || '你好，我是开发者' }}</h1>
+        <WrapText
+          :text="warpTitle"
+          color="#e6ecf5"
+          :gradient="[['#e6ecf5', 0.3], ['#22d3ee', 0.7], ['#a78bfa', 1]]"
+          :gradient-angle="120"
+          :line-height="warpLineHeight"
+          className="hero-warp-title"
+          :style="{ position: 'relative', overflow: 'hidden' }"
+        />
         <p class="hero-subtitle">{{ siteStore.about.content || '热爱技术，记录成长，分享经验。' }}</p>
         <div class="hero-actions">
           <el-button type="primary" size="large" @click="$router.push('/articles')" @mouseenter="prefetchRoute('/articles')">
@@ -144,6 +152,7 @@ import { SITE_ORIGIN } from '../utils/seo'
 import { useRouter } from 'vue-router'
 import { View, Pointer, ArrowRight, Message, Link, Document, FolderOpened, EditPen } from '@element-plus/icons-vue'
 import AppHeader from './components/AppHeader.vue'
+import WrapText from '../components/WrapText.vue'
 import { useSiteStore } from '../store/site'
 import { getArticleList } from '../api/article'
 import { prefetchRoute } from '../utils/route-prefetch'
@@ -175,6 +184,30 @@ const onCoverError = (item) => {
 const avatarInitial = computed(() => {
   const t = (siteStore.about.title || 'M').trim()
   return t ? t[0].toUpperCase() : 'M'
+})
+
+// 移动端标题断行：窄屏（≤480px）把标题字符串从「我是」后断开成两行。
+// 单行字数减半 → canvas 文字按容器宽度自适应时可放大近一倍（详见 designs 02-系统设计.md）。
+// 这是「改变渲染内容」而非「改样式」，@media 做不到，故用 JS 视宽判断——
+// 与 TechMap 用 JS 决定「是否挂载重组件」同一思路（表现层用 CSS、内容/挂载决策用 JS）。
+const isNarrow = ref(false)
+let narrowMql = null
+const onNarrowChange = (e) => { isNarrow.value = e.matches }
+const warpTitle = computed(() => {
+  const base = siteStore.about.title || '你好，我是开发者'
+  return isNarrow.value ? base.replace('我是', '我是\n') : base
+})
+// 窄屏两行时拉开行高，避免两行文字贴在一起；桌面单行保持 0.9（=组件默认值，PC 观感不变）
+const warpLineHeight = computed(() => (isNarrow.value ? 1.4 : 0.9))
+onMounted(() => {
+  if (typeof window !== 'undefined' && window.matchMedia) {
+    narrowMql = window.matchMedia('(max-width: 480px)')
+    isNarrow.value = narrowMql.matches
+    narrowMql.addEventListener('change', onNarrowChange)
+  }
+})
+onBeforeUnmount(() => {
+  if (narrowMql) narrowMql.removeEventListener('change', onNarrowChange)
 })
 
 onMounted(async () => {
@@ -317,6 +350,8 @@ const formatDate = (time) => {
   letter-spacing: 2px;
   margin: 0 0 12px;
 }
+/* ponytail: 原 h1 渐变文字已改由 WrapText 的 gradient prop 在 canvas 内实现（WebGL 不支持 CSS background-clip:text）。
+   此处暂留档以便回退，未删除。
 .hero h1 {
   font-size: 42px;
   font-weight: 700;
@@ -325,6 +360,30 @@ const formatDate = (time) => {
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
+}
+*/
+/* ponytail: WrapText 容器高度/边距需随屏幕自适应。
+   原写法把 height:120px / margin 写死在组件 inline style 里，移动端盒子仍是 120px，
+   而 9 字标题在窄屏按容器宽度 86% 缩放仅 ~32px，导致「标题显小 + 上下留白过大」。
+   改为 CSS class + 媒体查询逐级收敛。 */
+.hero-warp-title {
+  height: 128px;
+  margin: 4px 0 14px;
+}
+@media (max-width: 768px) {
+  .hero {
+    padding: 64px 21px 72px;
+  }
+  .hero-warp-title {
+    height: 92px;
+    margin: 2px 0 8px;
+  }
+}
+@media (max-width: 480px) {
+  .hero-warp-title {
+    height: 150px;
+    margin: 2px 0 8px;
+  }
 }
 .hero-subtitle {
   font-size: 17px;

@@ -116,3 +116,12 @@ personal-site-frontend/scripts/sitemap-fixture.json
 # ===== 运维脚本代码
 scripts/
 
+
+# ===== 项目静态展示站源码（2026-10-19 自 原个人项目目录 迁入）=====
+# 与 docs/ deploy/ scripts/ 同属本地维护资产，不进开源库。
+# 线上副本在 COS 桶 <COS_WEB_BUCKET> 的 /<prefix>/ 前缀下；
+# 改完需 coscli cp -r 重传 + 刷 CDN，详见 docs/portfolio-sites-runbook.md。
+portfolio-sites/
+
+# playwright-cli 工具运行时目录（非项目源码，不进版本库）
+.playwright-cli/
