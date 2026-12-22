@@ -1,12 +1,29 @@
-# PersonalSite
+# PersonalSite · 蜂潮网络科技工作室的技术博客与作品集
 
-基于 **SSM + Vue 3** 的个人博客系统。
+基于 **SSM + Vue 3** 的前后端分离个人站点，集技术博客、项目作品展示与后台管理于一体；适合想参考「Java 后端 + Vue 前端 + 腾讯云 COS 图床」完整落地方案的开发者。
+
+> 🔗 **在线示例**：[www.minipluto.cn](https://www.minipluto.cn/) — 本项目的生产站点，可直接体验前台博客、作品集与标签图谱。
+
+<details>
+<summary>🖼️ 线上站点截图（点击展开：首页 / 技术栈图谱）</summary>
+
+**首页**
+
+![首页 Hero](screenshots/01-homepage-hero.png)
+
+**技术栈图谱**（悬停节点联动高亮，内核填充=熟练度、外环厚度=使用频率）
+
+![技术栈图谱](screenshots/02-tech-stack-map.png)
+
+</details>
+
+> **关键词**：Java · Spring · SpringMVC · MyBatis · Vue 3 · Element Plus · Pinia · MySQL 8 · 腾讯云 COS · Markdown · 个人博客 · 作品集 · 全栈开发 · 前后端分离
 
 ---
 
 ## 项目简介
 
-本项目为 Java Web 课程设计，采用前后端分离架构：
+本项目最初为 Java Web 课程设计，后持续迭代为可生产的个人站点，采用前后端分离架构：
 
 - **后端**：Spring 6 + SpringMVC 6 + MyBatis 3.5 + Druid + MySQL 8
 - **前端**：Vue 3 + Element Plus + Pinia + Vue Router + Axios
