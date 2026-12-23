@@ -114,6 +114,25 @@ CREATE TABLE IF NOT EXISTS site_config
     `value` TEXT
 );
 
+-- 开源项目反馈表（2026-12-23 新增）
+-- 来源：展示站静态页 /feedback/?p=<slug> 匿名提交；后台 /admin/feedback 查看。
+-- page 存 slug 而非外键：反馈页是 COS 上的纯静态页，多数项目（如 H5 扫码站）并不在 project 表里。
+CREATE TABLE IF NOT EXISTS feedback
+(
+    id          INT PRIMARY KEY AUTO_INCREMENT,
+    page        VARCHAR(40)  NOT NULL DEFAULT 'default' COMMENT '来源项目 slug，对应反馈页 ?p=',
+    type        VARCHAR(20)  NOT NULL DEFAULT 'other'   COMMENT 'issue|feature|question|other',
+    title       VARCHAR(100) NOT NULL,
+    content     TEXT         NOT NULL,
+    contact     VARCHAR(120)          DEFAULT NULL      COMMENT '选填：邮箱/企微/其他',
+    ip          VARCHAR(64)           DEFAULT NULL      COMMENT '提交 IP，仅用于排查滥用，不对外展示',
+    user_agent  VARCHAR(255)          DEFAULT NULL,
+    status      TINYINT(1)   NOT NULL DEFAULT 0         COMMENT '0=待处理 1=已处理',
+    create_time DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_page_time (page, create_time),
+    INDEX idx_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 INSERT INTO site_config (`key`, `value`) VALUES
 ('resume_enable', '1'),
 ('about_title', '你好，我是全栈开发者'),

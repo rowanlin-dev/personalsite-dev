@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ims.mapper.FeedbackMapper">
+
+    <!-- 三个筛选条件共用，避免 count / findPage 漂移 -->
+    <sql id="whereClause">
+        <where>
+            <if test="page != null and page != ''">
+                AND page = #{page}
+            </if>
+            <if test="type != null and type != ''">
+                AND type = #{type}
+            </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+        </where>
+    </sql>
+
+    <select id="count" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM feedback
+        <include refid="whereClause"/>
+    </select>
+
+    <!-- 后台只按时间倒序，不做通用排序：反馈没有「按标题排序」这类需求，
+         传 sortField 反而要靠 ${} 拼接，多一个注入面（SortUtil 白名单不含 create_time）。 -->
+    <select id="findPage" resultType="com.ims.entity.Feedback">
+        SELECT id, page, type, title, content, contact, ip, user_agent,
+               status, DATE_FORMAT(create_time, '%Y-%m-%d %H:%i') AS create_time
+        FROM feedback
+        <include refid="whereClause"/>
+        ORDER BY id DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO feedback (page, type, title, content, contact, ip, user_agent, status)
+        VALUES (#{page}, #{type}, #{title}, #{content}, #{contact}, #{ip}, #{userAgent}, 0)
+    </insert>
+
+    <update id="updateStatus">
+        UPDATE feedback SET status = #{status} WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM feedback WHERE id = #{id}
+    </delete>
+
+</mapper>

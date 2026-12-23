@@ -81,6 +81,12 @@
             <mvc:exclude-mapping path="/api/config/resume"/>
             <mvc:exclude-mapping path="/api/config/avatar"/>
 
+            <!-- 开源项目反馈匿名提交：公开写接口，防刷由 FeedbackRateLimiter（会话冷却 +
+                 IP/页面冷却 + IP 滑窗）与蜜罐承担。
+                 ⚠️ 只放 submit。list/status/delete/pending-count 含提交者联系方式与 IP，
+                 必须保持登录拦截，漏放即等于把访客信息挂到公网。 -->
+            <mvc:exclude-mapping path="/api/feedback/submit"/>
+
             <bean class="com.ims.interceptor.LoginInterceptor"/>
         </mvc:interceptor>
 
