@@ -12,6 +12,7 @@
         <el-menu-item index="/admin/collections">合集管理</el-menu-item>
         <el-menu-item index="/admin/config">网站配置</el-menu-item>
         <el-menu-item index="/admin/assets">素材库</el-menu-item>
+        <el-menu-item index="/admin/feedback">反馈管理</el-menu-item>
       </el-menu>
     </el-aside>
     <el-container>

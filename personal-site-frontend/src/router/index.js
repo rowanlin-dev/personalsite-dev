@@ -81,7 +81,8 @@ const routes = [
       { path: 'tags', component: () => import('../views/admin/TagManagement.vue'), meta: { title: '标签管理', noindex: true } },
       { path: 'collections', component: () => import('../views/admin/CollectionManagement.vue'), meta: { title: '合集管理', noindex: true } },
       { path: 'config', component: () => import('../views/admin/Config.vue'), meta: { title: '站点配置', noindex: true } },
-      { path: 'assets', component: () => import('../views/admin/AssetLibrary.vue'), meta: { title: '素材库', noindex: true } }
+      { path: 'assets', component: () => import('../views/admin/AssetLibrary.vue'), meta: { title: '素材库', noindex: true } },
+      { path: 'feedback', component: () => import('../views/admin/Feedback.vue'), meta: { title: '反馈管理', noindex: true } }
     ]
   }
 ]
