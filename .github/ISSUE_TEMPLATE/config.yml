@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 在线反馈表单
+    url: https://www.minipluto.cn/feedback/?p=personal-site
+    about: 不便使用 GitHub 账号时，可通过线上表单匿名提交问题或建议（无需登录）。
+  - name: 安全问题
+    url: https://www.minipluto.cn/feedback/?p=personal-site
+    about: 发现安全漏洞请勿公开提交 Issue，请走反馈表单说明情况并留下联系方式。

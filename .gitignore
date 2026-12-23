@@ -113,13 +113,13 @@ personal-site-frontend/scripts/__qa_fixture_*
 personal-site-frontend/scripts/*.report.json
 personal-site-frontend/scripts/sitemap-fixture.json
 
-# ===== 运维脚本代码
+# ===== 运维脚本代码（含生产主机、桶名、部署链路，不进开源库）
 scripts/
 
 
-# ===== 项目静态展示站源码（2026-10-19 自 原个人项目目录 迁入）=====
+# ===== 项目静态展示站源码（2026-10-19 迁入本仓库目录）=====
 # 与 docs/ deploy/ scripts/ 同属本地维护资产，不进开源库。
-# 线上副本在 COS 桶 <COS_WEB_BUCKET> 的 /<prefix>/ 前缀下；
+# 线上副本在 COS 前端桶的 /<prefix>/ 前缀下（桶名见生产 .env，不进仓库）；
 # 改完需 coscli cp -r 重传 + 刷 CDN，详见 docs/portfolio-sites-runbook.md。
 portfolio-sites/
 

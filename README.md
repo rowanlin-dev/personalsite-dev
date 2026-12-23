@@ -5,7 +5,7 @@
 > 🔗 **在线示例**：[www.minipluto.cn](https://www.minipluto.cn/) — 本项目的生产站点，可直接体验前台博客、作品集与标签图谱。
 
 <details>
-<summary>🖼️ 线上站点截图（点击展开：首页 / 技术栈图谱）</summary>
+<summary>🖼️ 线上站点截图（点击展开：首页 / 技术栈图谱 / 后台管理）</summary>
 
 **首页**
 
@@ -14,6 +14,16 @@
 **技术栈图谱**（悬停节点联动高亮，内核填充=熟练度、外环厚度=使用频率）
 
 ![技术栈图谱](screenshots/02-tech-stack-map.png)
+
+**后台管理**（仪表盘 / 文章管理 / 项目管理 / 技能管理；账号名、统计数据、文章与项目标题、技能熟练度等敏感信息已用不透明色块完全覆盖）
+
+![后台仪表盘](screenshots/03-admin-dashboard.png)
+
+![后台文章管理](screenshots/04-admin-articles.png)
+
+![后台项目管理](screenshots/05-admin-projects.png)
+
+![后台技能管理](screenshots/06-admin-skills.png)
 
 </details>
 
@@ -30,13 +40,14 @@
 - **文件存储**：腾讯云 COS
 - **运行环境**：JDK 17 + Tomcat 10.1.x
 
-核心功能包括：文章管理、项目作品展示、技术栈管理、网站配置、管理员登录认证、Markdown 富文本编辑、图片云存储、分页查询与排序等。
+核心功能包括：文章管理、项目作品展示、技术栈管理、网站配置、管理员登录认证、Markdown 富文本编辑、图片云存储、分页查询与排序、访客反馈收集等。
 
 ---
 
 ## 近期主要更新
 
-- **发布流水线优化（v1.0.0）**：前端发布新增 `--fast` 提升（生产机 coscli 并行 sync，322 对象约 15min → 约 4.5s），新增 `scripts/get_cos_creds.py` 一键注入密钥，发布四步收敛为一条命令。
+- **访客反馈表单（v2.1.0）**：展示站新增统一反馈页，可提交问题 / 功能建议 / 疑问；数据落自建 MySQL `feedback` 表，后台「反馈管理」支持筛选、查看详情、标记已处理与导出 CSV。三层防刷（会话冷却 + IP/页面冷却 + IP 滑动窗口）+ 蜜罐字段，匿名可提交。
+- **发布流水线优化（v1.0.0）**：前端发布新增 `--fast` 提升（生产机 coscli 并行 sync，322 对象约 15min → 约 4.5s），密钥一键注入，发布四步收敛为一条命令。
 - **匿名点赞 + 三层防刷**：无需登录即可点赞；会话去重 + IP/文章 10min 冷却 + IP 全局 1min 30 次限流。
 - **文章目录窗交互升级**：桌面端目录固定左侧可展开/收起，移动端浮动目录图标 + 抽屉。
 - **素材库收录（Q4）**：新建文章保存后自动把 draft- 前缀图片迁移到正式前缀；同桶 COS 链接可一键收录进素材库。
@@ -49,11 +60,20 @@
 
 ## 版本
 
-- 当前版本：**v2.0.0-clean**（脱敏重建公开版；完整变更记录见仓库 Release 页）。
+- 当前版本：**v2.1.0**（脱敏重建公开版；完整变更记录见仓库 Release 页）。
 
 ## 文档说明
 
 > 详细设计文档、API 文档、生产部署 Runbook、阶段规划、功能记录等内部资料**不随本仓库公开**。如有需要，请联系作者获取。
+
+## 反馈与建议
+
+发现问题或有功能建议，欢迎通过以下任一方式：
+
+- **提交 Issue**：[新建 Issue](https://github.com/rowanlin-dev/personalsite-dev/issues/new/choose)，按模板填写（Bug 报告 / 功能建议）。
+- **在线反馈表单**：访问线上站点的反馈页（无需登录、无需 GitHub 账号），适合不方便开 Issue 的访客。
+
+反馈记录统一收在后台「反馈管理」中，会定期查看。
 
 ---
 
@@ -156,25 +176,24 @@ npm run dev
 
 ---
 
-## 生产发布（前端，一条命令）
+## 生产发布（前端）
 
-前端生产托管在腾讯云 COS + CDN，发布走版本化前缀 + 并行提升：
+> 本节所述发布脚本与生产配置（主机、密钥、桶名）属运维资产，**不随本仓库公开**。
+> 下面是流程概要，供理解架构参考；自行部署时按此思路用任意上传工具实现即可。
 
-```bash
-cd PersonalSite
+前端生产托管在腾讯云 COS + CDN，发布走「版本化前缀 + 并行提升」：
 
-# 一键：取生产密钥（ssh 免密，不落盘）→ 构建 → 上传 /releases/<ts>/ → coscli 并行提升到桶根
-eval "$(python scripts/get_cos_creds.py)"
-python scripts/deploy_frontend.py deploy --build --fast
-
-# 收尾（cloud-ops MCP）：刷新 CDN 入口，两个域名各一次
-#   cdn_refresh type=url https://minipluto.cn/index.html
-#   cdn_refresh type=url https://www.minipluto.cn/index.html
+```text
+1. 构建：cd personal-site-frontend && npm run build        → 产出 dist/
+2. 上传：把 dist/ 同步到 COS 的 /releases/<时间戳>/ 前缀（版本化，可回滚）
+3. 提升：把 /releases/<时间戳>/ 并行 sync 到桶根          → 对外生效
+4. 刷新：CDN 刷新首页与两个域名的入口
 ```
 
-- `--fast`：提升从 coscmd 逐对象 copy（231 对象约 19min）换成生产机 coscli 并行 sync（约 4s）。
-- 密钥不落盘：`get_cos_creds.py` 经 ssh 读生产 `<生产环境变量文件>`，以 `export` 语句输出供 `eval` 注入。
-- 回滚：`python scripts/deploy_frontend.py rollback --to <YYYYMMDD-HHMMSS>`（保留近 3 个 release）。
+- 版本化前缀的价值：发布不覆盖旧版，出问题只需把上一个 release 重新提升即可回滚。
+- 提升用 coscli 并行 sync（数百对象数秒完成），比 coscmd 逐对象 copy 快两个数量级。
+- 密钥不落盘：从生产机 `.env` 读取后以环境变量注入当前进程，用完即弃。
+
 
 ---
 
@@ -185,6 +204,7 @@ PersonalSite/
 ├── personal-site-backend/       ← SSM 后端
 │   ├── src/main/java/com/ims/   ← Controller / Service / Mapper / Entity
 │   ├── src/main/resources/      ← Spring / MyBatis / JDBC 配置
+│   │   └── sql/                 ← 增量迁移脚本（已有库升级用）
 │   └── pom.xml
 ├── personal-site-frontend/      ← Vue 3 前端
 │   ├── src/
