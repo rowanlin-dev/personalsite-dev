@@ -28,7 +28,7 @@
 
       <el-table :data="list" stripe v-loading="loading">
         <el-table-column prop="id" label="ID" width="70" />
-        <el-table-column label="项目" width="150">
+        <el-table-column label="项目" width="170" show-overflow-tooltip>
           <template #default="s">{{ projName(s.row.page) }}</template>
         </el-table-column>
         <el-table-column label="类型" width="100">
@@ -43,13 +43,15 @@
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="190" fixed="right">
+        <el-table-column label="操作" width="220" fixed="right">
           <template #default="s">
-            <el-button size="small" @click="openDetail(s.row)">详情</el-button>
-            <el-button size="small" type="primary" plain @click="toggleStatus(s.row)">
-              {{ s.row.status === 1 ? '标待处理' : '标已处理' }}
-            </el-button>
-            <el-button size="small" type="danger" @click="handleDelete(s.row.id)">删除</el-button>
+            <div class="ops">
+              <el-button size="small" @click="openDetail(s.row)">详情</el-button>
+              <el-button size="small" type="primary" plain @click="toggleStatus(s.row)">
+                {{ s.row.status === 1 ? '标待处理' : '标已处理' }}
+              </el-button>
+              <el-button size="small" type="danger" plain @click="handleDelete(s.row.id)">删除</el-button>
+            </div>
           </template>
         </el-table-column>
       </el-table>
@@ -100,7 +102,10 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { getFeedbackList, updateFeedbackStatus, deleteFeedback } from '../../api/feedback'
+import { useAdminStore } from '../../store/admin'
 import { ElMessage, ElMessageBox } from 'element-plus'
+
+const adminStore = useAdminStore()
 
 // 项目 slug → 显示名。与 portfolio-sites/feedback/index.html 的 PROJECTS 插槽保持一致，
 // 新增项目时两边都要加（后台只影响显示，漏加不会报错，会显示原始 slug）。
@@ -137,6 +142,8 @@ const loadData = async () => {
   } finally {
     loading.value = false
   }
+  // 标记已处理 / 删除后角标要立刻跟着变，不能等下次进后台
+  adminStore.refreshPendingCount()
 }
 
 /**
@@ -245,6 +252,16 @@ onMounted(loadData)
 .total {
   font-size: 13px;
   color: #909399;
+}
+/* 操作列：一行排完不折行；统一描边样式，删除不再用实心红抢视觉 */
+.ops {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.ops :deep(.el-button) {
+  margin-left: 0;
 }
 .detail {
   font-size: 14px;

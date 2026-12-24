@@ -12,7 +12,15 @@
         <el-menu-item index="/admin/collections">合集管理</el-menu-item>
         <el-menu-item index="/admin/config">网站配置</el-menu-item>
         <el-menu-item index="/admin/assets">素材库</el-menu-item>
-        <el-menu-item index="/admin/feedback">反馈管理</el-menu-item>
+        <el-menu-item index="/admin/feedback">
+          <span>反馈管理</span>
+          <el-badge
+            v-if="adminStore.pendingCount > 0"
+            :value="adminStore.pendingCount"
+            :max="99"
+            class="menu-badge"
+          />
+        </el-menu-item>
       </el-menu>
     </el-aside>
     <el-container>
@@ -29,12 +37,19 @@
 
 <script setup>
 import { useRouter } from 'vue-router'
+import { onMounted, watch } from 'vue'
 import { useAdminStore } from '../../store/admin'
 import { logout } from '../../api/admin'
 import ForceChange from './ChangeCredentials.vue'
 
 const router = useRouter()
 const adminStore = useAdminStore()
+
+// 进后台时拉一次待处理数；之后每到反馈页（处理完）再刷新一次，保证角标不过期。
+onMounted(() => adminStore.refreshPendingCount())
+watch(() => router.currentRoute.value.path, (p) => {
+  if (p === '/admin/feedback') adminStore.refreshPendingCount()
+})
 
 const handleLogout = async () => {
   await logout()
@@ -63,5 +78,15 @@ const handleLogout = async () => {
   align-items: center;
   gap: 12px;
   border-bottom: 1px solid #e4e7ed;
+}
+/* 角标推到菜单项最右侧，与文字左对齐；top 偏移避免被行高裁掉 */
+.menu-badge {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+}
+.menu-badge :deep(.el-badge__content) {
+  position: static;
+  transform: none;
 }
 </style>
